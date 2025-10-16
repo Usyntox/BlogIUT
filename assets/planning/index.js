@@ -34,6 +34,10 @@ let calendar = new Calendar(calendarEl, {
                 toastr[response.data.type](response.data.message);
             }
         })
+    },
+    eventClick: function(info) {
+        const event = info.event;
+        location.href = '/event/' + event.id
     }
     // events: [
     //     {

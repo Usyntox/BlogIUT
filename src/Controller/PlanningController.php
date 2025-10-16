@@ -24,12 +24,14 @@ class PlanningController extends AbstractController
     {
         $start = new \DateTime($request->query->get("start"));
         $end = new \DateTime($request->query->get("end"));
-        $events = $repo->findByDate($start, $end);
+        $events = $repo->findByDateAndUser($start, $end, $this->getUser());
         $tabEvents = [];
         foreach ($events as $event) {
+            
             $startDate = new \DateTimeImmutable($event->getDate()->format("Y-m-d 08:00:00"));
             $endDate = $startDate->modify("+" . $event->getDuration() . " minutes");
-            $tabEvents[] = [
+            $tabEvents[] = [                
+                "user"=>$this->getUser(),               
                 "id" => $event->getId(),
                 "title" => $event->getTitle(),
                 "start" => $startDate->format("Y-m-d H:i"),

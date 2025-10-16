@@ -16,12 +16,12 @@ class EventRepository extends ServiceEntityRepository
         parent::__construct($registry, Event::class);
     }
 
-    public function findByDate(\DateTime $start, \DateTime $end)
+    public function findByDateAndUser(\DateTime $start, \DateTime $end, $user)
     {
         $qb = $this->createQueryBuilder("e")
             ->leftJoin("e.users", "u")
         ;
-
+        $qb->andWhere("u.id = :user")->setParameter("user", $user->getId());
         $qb->andWhere($qb->expr()->between("e.date", ":start", ":end"));
         $qb->setParameter("start", $start->format("Y-m-d 00:00:00"));
         $qb->setParameter("end", $end->format("Y-m-d 23:59:59"));

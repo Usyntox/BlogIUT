@@ -37,6 +37,33 @@ class EventController extends AbstractController
         ]);
     }
 
+    #[Route("/{id}", name: "event_show", requirements: ['id' => '\d+'])]
+    public function show(Event $event): Response
+    {
+        return $this->render('event/event.html.twig', [
+            'event' => $event,
+        ]);
+    }   
+
+    #[Route('/edit/{id}', name: "edit", requirements: ['id' => '\d+'])]
+    public function edit(Event $event, Request $request, EntityManagerInterface $em): Response
+    {
+        $form = $this->createForm(EventType::class, $event);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            $this->addFlash('success', "L'evenement a ete modifié");
+
+            return $this->redirectToRoute('planning_index');
+        }
+
+        return $this->render('event/edit.html.twig', [
+            'form' => $form,
+        ]);
+    }
+
     #[Route("/change/date/{id}", name: "change_date", requirements: ['id' => '\d+'], methods: ['POST'])]
     public function changeDate(Event $event, Request $request, EntityManagerInterface $em)
     {
